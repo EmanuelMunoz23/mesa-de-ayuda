@@ -1,0 +1,11 @@
+
+<h2>Bienvenido, {{ nombre }}</h2>
+<p>Tu rol: {{ cargo }}</p>
+<p><a href="{% url 'crear_ticket' %}">Crear nuevo ticket</a></p>
+<p><a href="{% url 'listar_tickets' %}">Ver tickets</a></p>
+
+{% if cargo == 'administrador' %}
+  <p><a href="{% url 'crear_usuario' %}">Crear nuevo usuario</a></p>
+{% endif %}
+
+<p><a href="{% url 'logout' %}">Cerrar sesión</a></p>

@@ -1,0 +1,35 @@
+<h2>Tickets</h2>
+
+<p><a href="{% url 'panel' %}">← Volver al panel</a></p>
+
+{% if tickets %}
+<table border="1" cellpadding="6">
+    <tr>
+        <th>ID</th>
+        <th>Título</th>
+        <th>Categoría</th>
+        <th>Prioridad</th>
+        <th>Estado</th>
+        <th>Creado</th>
+        <th>Acción</th>
+    </tr>
+    {% for ticket in tickets %}
+    <tr>
+        <td>{{ ticket.id }}</td>
+        <td>{{ ticket.titulo }}</td>
+        <td>{{ ticket.categoria.nombre }}</td>
+        <td>{{ ticket.prioridad }}</td>
+        <td>{{ ticket.estado }}</td>
+        <td>{{ ticket.fecha_creacion }}</td>
+        <td>
+  <a href="{% url 'ver_ticket' ticket.id %}">Ver</a>
+  {% if request.session.cargo == 'administrador' and ticket.estado == 'abierto' %}
+    | <a href="{% url 'escalar_ticket' ticket.id %}">Escalar</a>
+  {% endif %}
+</td>
+    </tr>
+    {% endfor %}
+</table>
+{% else %}
+<p>No hay tickets para mostrar.</p>
+{% endif %}

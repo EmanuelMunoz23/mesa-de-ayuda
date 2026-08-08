@@ -1,0 +1,68 @@
+<h2>Ticket #{{ ticket.id }} — {{ ticket.titulo }}</h2>
+<p>Estado: {{ ticket.estado }} | Prioridad: {{ ticket.prioridad }} | Categoría: {{ ticket.categoria.nombre }}</p>
+<p>{{ ticket.descripcion }}</p>
+
+{% if messages %}
+<ul>
+  {% for message in messages %}
+    <li>{{ message }}</li>
+  {% endfor %}
+</ul>
+{% endif %}
+
+<h3>Historial</h3>
+<ul>
+  {% for h in historial %}
+    <li>[{{ h.fecha }}] {{ h.usuario.nombre }} — {{ h.accion }}: {{ h.comentario }}</li>
+  {% empty %}
+    <li>Sin movimientos todavía.</li>
+  {% endfor %}
+</ul>
+
+{% if request.session.usuario_id == ticket.solicitante_id or request.session.usuario_id == ticket.asignado_id %}
+<h3>Agregar comentario</h3>
+<form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="accion" value="comentar">
+    {{ form.as_p }}
+    <button type="submit">Comentar</button>
+</form>
+{% endif %}
+
+{% if request.session.cargo == 'nivel2' and ticket.asignado_id == request.session.usuario_id and ticket.estado != 'cerrado' %}
+<h3>Cerrar caso</h3>
+<form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="accion" value="cerrar">
+    <button type="submit">Marcar como resuelto y cerrar</button>
+</form>
+{% endif %}
+
+{% if ticket.estado == 'cerrado' %}
+  {% if not confirmacion_positiva and request.session.cargo == 'solicitante' and ticket.solicitante_id == request.session.usuario_id %}
+    <h3>¿Tu problema fue resuelto?</h3>
+    <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="accion" value="confirmar_resolucion">
+        <button type="submit" name="respuesta" value="si">Sí, fue resuelto</button>
+        <button type="submit" name="respuesta" value="no">No, sigue sin resolverse</button>
+    </form>
+  {% elif confirmacion_positiva %}
+    <h3>Calificación del caso</h3>
+    {% if calificacion_existente %}
+      <p>Calificaste este caso con {{ calificacion_existente.calificacion }}/5.</p>
+      {% if calificacion_existente.comentario %}
+        <p>Tu comentario: {{ calificacion_existente.comentario }}</p>
+      {% endif %}
+    {% elif request.session.cargo == 'solicitante' and ticket.solicitante_id == request.session.usuario_id %}
+      <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="accion" value="calificar">
+          {{ form_calif.as_p }}
+          <button type="submit">Enviar calificación</button>
+      </form>
+    {% endif %}
+  {% endif %}
+{% endif %}
+
+<p><a href="{% url 'listar_tickets' %}">← Volver a tickets</a></p>
